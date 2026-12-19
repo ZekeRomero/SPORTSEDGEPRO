@@ -1,8 +1,10 @@
-import requests
-from typing import Dict, List, Any, Optional
-from datetime import datetime
 import logging
-from config import SPORTSDATAIO_ENDPOINTS, get_sportsdataio_headers
+from datetime import datetime
+from typing import Any, Dict, List, Optional
+
+import requests
+
+from config import REQUEST_TIMEOUT, SPORTSDATAIO_ENDPOINTS, get_sportsdataio_headers
 
 logger = logging.getLogger(__name__)
 
@@ -12,7 +14,7 @@ class SportsDataIOFetcher:
 
     def _make_request(self, url: str) -> Optional[Dict[str, Any]]:
         try:
-            response = requests.get(url, headers=self.headers)
+            response = requests.get(url, headers=self.headers, timeout=REQUEST_TIMEOUT)
             response.raise_for_status()
             return response.json()
         except requests.exceptions.RequestException as e:
@@ -30,9 +32,11 @@ class SportsDataIOFetcher:
         schedule_data = self._make_request(url)
         if not schedule_data:
             return None
-        
+
         current_date = datetime.now()
         for game in schedule_data:
+            if not game.get('Date'):  # bye weeks have no date
+                continue
             game_date = datetime.strptime(game['Date'], '%Y-%m-%dT%H:%M:%S')
             if game_date > current_date:
                 return game['Week']
@@ -57,7 +61,7 @@ class SportsDataIOFetcher:
             if team not in injuries_by_team:
                 injuries_by_team[team] = []
             injuries_by_team[team].append(injury)
-        
+
         return injuries_by_team
 
     def get_depth_charts(self) -> Optional[Dict[str, Dict[str, List[Dict[str, Any]]]]]:
@@ -73,16 +77,20 @@ class SportsDataIOFetcher:
             team = entry['Team']
             if team not in depth_by_team:
                 depth_by_team[team] = {}
-            
+
             position = entry['Position']
             if position not in depth_by_team[team]:
                 depth_by_team[team][position] = []
-            
+
             depth_by_team[team][position].append(entry)
 
         return depth_by_team
 
-    def get_weather(self, season: Optional[int] = None, week: Optional[int] = None) -> Optional[Dict[str, Dict[str, Any]]]:
+    def get_weather(
+        self,
+        season: Optional[int] = None,
+        week: Optional[int] = None,
+    ) -> Optional[Dict[str, Dict[str, Any]]]:
         """Get weather data for games in the specified week."""
         if season is None:
             season = self.get_current_season()
@@ -104,7 +112,11 @@ class SportsDataIOFetcher:
 
         return weather_by_game
 
-    def get_team_stats(self, season: Optional[int] = None, week: Optional[int] = None) -> Optional[Dict[str, Dict[str, Any]]]:
+    def get_team_stats(
+        self,
+        season: Optional[int] = None,
+        week: Optional[int] = None,
+    ) -> Optional[Dict[str, Dict[str, Any]]]:
         """Get team statistics for the specified week."""
         if season is None:
             season = self.get_current_season()
