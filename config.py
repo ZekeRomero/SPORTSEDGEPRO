@@ -1,9 +1,19 @@
 import os
-from typing import Dict, Any
+from typing import Dict
 
-# API Configuration
-SPORTSDATAIO_API_KEY = os.getenv('SPORTSDATAIO_API_KEY', '')
-ODDSJAM_API_KEY = os.getenv('ODDSJAM_API_KEY', '')
+# API keys are read from the environment when a fetcher is created, never
+# from this file. See README, Setup.
+
+
+def require_env(name: str) -> str:
+    value = os.getenv(name, '').strip()
+    if not value:
+        raise RuntimeError(f'{name} is not set. Export it before using this fetcher.')
+    return value
+
+
+# Seconds before an HTTP request is abandoned
+REQUEST_TIMEOUT = float(os.getenv('SPORTSEDGE_REQUEST_TIMEOUT', '10'))
 
 # SportsDataIO API endpoints
 SPORTSDATAIO_BASE_URL = 'https://api.sportsdata.io/v3/nfl'
@@ -29,12 +39,12 @@ ODDSJAM_ENDPOINTS = {
 # API headers
 def get_sportsdataio_headers() -> Dict[str, str]:
     return {
-        'Ocp-Apim-Subscription-Key': SPORTSDATAIO_API_KEY,
+        'Ocp-Apim-Subscription-Key': require_env('SPORTSDATAIO_API_KEY'),
         'Content-Type': 'application/json'
     }
 
 def get_oddsjam_headers() -> Dict[str, str]:
     return {
-        'X-API-KEY': ODDSJAM_API_KEY,
+        'X-API-KEY': require_env('ODDSJAM_API_KEY'),
         'Content-Type': 'application/json'
     }
