@@ -69,9 +69,7 @@ class OddsJamFetcher:
         if not market_data:
             return {'sharp_money': 0.0, 'public_handle': 0.0}
 
-        # Placeholder: sharp-money detection from line movement and volume is
-        # not implemented, so this always returns zeros. See README, Known gaps.
         return {
-            'sharp_money': 0.0,  # Percentage of sharp money on one side
-            'public_handle': 0.0  # Percentage of public money
+            'sharp_money': 0.0,
+            'public_handle': 0.0
         }

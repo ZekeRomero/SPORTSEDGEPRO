@@ -86,9 +86,9 @@ def test_depth_charts_are_grouped_by_team_and_position(keys):
 
 def test_current_week_skips_bye_rows_without_a_date(keys):
     schedule = [
-        {"Week": 1, "Date": None},  # bye week entry
-        {"Week": 2, "Date": "2000-01-01T13:00:00"},  # already played
-        {"Week": 3, "Date": "2999-01-01T13:00:00"},  # next game
+        {"Week": 1, "Date": None},
+        {"Week": 2, "Date": "2000-01-01T13:00:00"},
+        {"Week": 3, "Date": "2999-01-01T13:00:00"},
     ]
     with mock.patch.object(requests, "get", return_value=FakeResponse(schedule)):
         assert sportsdataio.SportsDataIOFetcher().get_current_week() == 3

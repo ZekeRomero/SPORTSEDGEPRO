@@ -35,7 +35,7 @@ class SportsDataIOFetcher:
 
         current_date = datetime.now()
         for game in schedule_data:
-            if not game.get('Date'):  # bye weeks have no date
+            if not game.get('Date'):
                 continue
             game_date = datetime.strptime(game['Date'], '%Y-%m-%dT%H:%M:%S')
             if game_date > current_date:
@@ -54,7 +54,6 @@ class SportsDataIOFetcher:
         if not injuries_data:
             return None
 
-        # Organize injuries by team
         injuries_by_team = {}
         for injury in injuries_data:
             team = injury['Team']
@@ -71,7 +70,6 @@ class SportsDataIOFetcher:
         if not depth_data:
             return None
 
-        # Organize depth charts by team and position
         depth_by_team = {}
         for entry in depth_data:
             team = entry['Team']
@@ -104,7 +102,6 @@ class SportsDataIOFetcher:
         if not weather_data:
             return None
 
-        # Organize weather data by game
         weather_by_game = {}
         for weather in weather_data:
             game_id = weather['GameID']
@@ -130,7 +127,6 @@ class SportsDataIOFetcher:
         if not stats_data:
             return None
 
-        # Organize team stats by team
         stats_by_team = {}
         for stats in stats_data:
             team = stats['Team']

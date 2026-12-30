@@ -61,7 +61,6 @@ class SBMetaModelV7:
         self.base_conf = 50.0
 
     def segment_blend(self, segments: Dict[str, float]) -> float:
-        # Blend segments (0-100 scale expected), weights override
         conf = 0.0
         for seg, val in segments.items():
             weight = self.segment_weights.get(seg, 0)
@@ -69,7 +68,6 @@ class SBMetaModelV7:
         return conf
 
     def volatility_adjust(self, conf: float, gd: GameData, reasons: List[str], warnings: List[str]) -> float:
-        # Two or more volatility triggers cap confidence at base + 10 (60)
         triggers = 0
         if gd.volatility.get('split_rushers'):
             triggers += 1
@@ -92,7 +90,6 @@ class SBMetaModelV7:
         reasons: List[str],
         warnings: List[str],
     ) -> float:
-        # record[prop_type] is the caller's recent hit rate for this prop type
         if prop_type in record:
             hit_rate = record[prop_type]
             if hit_rate < 0.50:
@@ -104,7 +101,6 @@ class SBMetaModelV7:
         return conf
 
     def market_reweight(self, conf: float, gd: GameData, reasons: List[str]):
-        # If sharp/pro splits exist
         sharp = gd.market.get('sharp_money', 0)
         handle = gd.market.get('public_handle', 0)
         if sharp > 70 and handle < 50:
@@ -134,7 +130,7 @@ class SBMetaModelV7:
         conf = self.historic_correction(conf, prop_type, record, reasons, warnings)
         conf = self.market_reweight(conf, gd, reasons)
         conf = self.redzone_overlay(conf, gd, reasons)
-        conf = max(0, min(100, conf))  # Bounds
+        conf = max(0, min(100, conf))
         return conf, reasons, warnings
 
     def predict_prop(
@@ -184,7 +180,6 @@ class SBMetaModelV7:
         prev_reasons: List[str],
         prev_warnings: List[str],
     ) -> float:
-        # In-game correction: e.g. if first three drives are all rushes, bump rush prop, downgrade pass prop
         run_rate = drive_data.get('run_rate', 0)
         if run_rate > 0.65:
             prev_conf += 6
