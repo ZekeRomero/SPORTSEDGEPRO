@@ -1,16 +1,41 @@
 # SportsEdgePro
 
-A rule-based confidence model for NFL sides, totals and player props, with
-fetchers for the two data sources that feed it.
+[![tests](https://github.com/ZekeRomero/SPORTSEDGEPRO/actions/workflows/tests.yml/badge.svg)](https://github.com/ZekeRomero/SPORTSEDGEPRO/actions/workflows/tests.yml)
 
-The model does not predict scores. It takes a 0–100 score per factor (injuries,
-pace, scheme, market, weather, volatility), blends them with fixed weights, then
-applies a handful of explicit adjustments. Every pick comes back with the
-reasons and warnings that moved its confidence, so you can see why a number is
-what it is.
+A rule-based confidence score for NFL player props, sides and totals, plus
+fetchers for SportsDataIO and OddsJam. It is a personal project for studying
+how betting markets price games, not a trained model and not betting advice.
 
-> A personal project for studying how betting markets price games. Not betting
-> advice.
+You give it a 0-100 score per factor (injuries, pace, scheme, market, weather,
+volatility). It blends them with fixed weights, applies a few explicit rules,
+and returns a confidence, a tier, and the reasons and warnings that moved the
+number. The weights are hand-set and have not been backtested.
+
+## Try it (no API keys)
+
+```bash
+pip install -r requirements.txt
+python demo.py
+```
+
+```text
+== Clean game, sharp money on the play
+  prop   rush_yds  79.9  TIER_1
+           + Historic hit streak (rush_yds): +4 pts.
+           + Sharp/pro money split, +8 pts.
+  total  OVER      68.1  TIER_2
+           + Sharp/pro money split, +8 pts.
+
+== Split backfield in bad weather
+  prop   rec_yds   53.0  AVOID
+           + Public over, sharp fade, -6 pts.
+           + Red zone run/pass disparity in slop, +6 pts.
+           ! Split workload risk in backfield, prop downgraded.
+           ! Weather/field slop expected, drop WR/TE prop confidence.
+           ! Historic negative hit-rate (rec_yds): -7 pts.
+```
+
+The factor scores in `demo.py` are typed in by hand.
 
 ## How a pick is scored
 
@@ -43,20 +68,24 @@ what it is.
 | File | What it does |
 | --- | --- |
 | `ALGO.py` | The model: `SBMetaModelV7`, `GameData`, `OutputPick` |
+| `demo.py` | Scores two made-up games offline |
 | `sportsdataio.py` | Injuries, depth charts, weather and team stats from SportsDataIO |
 | `oddsjam.py` | Odds, props and consensus data from OddsJam |
-| `config.py` | Endpoints and API headers; keys are read from the environment |
-| `tests/` | Unit tests for the model |
+| `config.py` | Endpoints, request timeout and API headers; keys are read from the environment |
+| `tests/` | Unit tests for the model and the fetchers (network mocked) |
 
-## Setup
+## Live data setup
+
+The fetchers need paid API keys, read from the environment. Creating a
+fetcher without its key raises an error naming the missing variable.
 
 ```bash
-pip install -r requirements.txt
 export SPORTSDATAIO_API_KEY=...
 export ODDSJAM_API_KEY=...
+export SPORTSEDGE_REQUEST_TIMEOUT=10   # optional, seconds
 ```
 
-## Usage
+## Use it from Python
 
 ```python
 from ALGO import GameData, SBMetaModelV7
@@ -79,8 +108,9 @@ for pick in model.run_game(game, {"rush_yds": 0.72}, {"props": {"rush_yds": scor
 ## Tests
 
 ```bash
-pip install pytest
-pytest
+pip install pytest ruff
+pytest        # 19 tests, no network
+ruff check .
 ```
 
 ## Known gaps
@@ -89,4 +119,14 @@ pytest
   weather data into 0–100 scores is not built yet.
 - `OddsJamFetcher.get_sharp_money_indicators` is a placeholder that returns
   zeros.
-- The weights and adjustments are hand-set and have not been backtested.
+- The weights and adjustments are hand-set and have not been backtested, so
+  there is no evidence yet that a higher tier wins more often.
+- The market rule reads one sharp/public split per game and applies it to
+  every pick in that game, whichever side the money is on.
+- For totals and spreads the side (`OVER`/`UNDER`, `FAVE`/`DOG`) is derived
+  from the same confidence number, so an `UNDER` at 40 means low confidence in
+  the over, not 40% confidence in the under.
+
+## License
+
+MIT. See `LICENSE`.

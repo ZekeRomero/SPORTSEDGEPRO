@@ -27,7 +27,7 @@ def test_tier_boundaries():
 def test_segment_blend_uses_weights_and_ignores_unknown_segments():
     model = SBMetaModelV7()
     conf = model.segment_blend({"injuries": 100, "market": 100, "made_up": 100})
-    assert abs(conf - 35.0) < 1e-9  # 0.20 + 0.15
+    assert abs(conf - 35.0) < 1e-9
 
 
 def test_weights_sum_to_one():
@@ -82,7 +82,7 @@ def test_run_game_returns_one_pick_per_market():
     )
     assert [p.market for p in picks] == ["prop", "prop", "spread", "total"]
     total = picks[-1]
-    assert total.selection == "OVER"  # blended confidence 70 > base 50
+    assert total.selection == "OVER"
 
 
 def test_live_update_moves_confidence_with_run_rate():
